@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Initiative Value Creation & Impact Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js for visual financial charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .dark .glass-card {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(51, 65, 85, 0.8);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 9999px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.6);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 py-3.5 transition-colors">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Brand Logo & Title -->
+            <div class="flex items-center space-x-3 w-full md:w-auto justify-between md:justify-start">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-600 to-emerald-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+                        <i class="fa-solid fa-chart-line text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">Digital Value Evaluator</h1>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Value Creation & Impact Framework</p>
+                    </div>
+                </div>
+                <!-- Mobile Navigation Toggle Button -->
+                <button id="mobileMenuBtn" class="md:hidden p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Header Indicators & Controls -->
+            <div class="flex items-center space-x-2 w-full md:w-auto justify-end flex-wrap gap-y-2">
+                <!-- Apps Script Status Badge -->
+                <div id="gasStatusBadge" class="flex items-center space-x-2 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                    <i class="fa-solid fa-code text-xs"></i>
+                    <span id="gasStatusText">Apps Script Mode: Dynamic Calculation</span>
+                </div>
+
+                <!-- Firebase Status Badge -->
+                <div id="backendStatusBadge" class="flex items-center space-x-2 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                    <span class="relative flex h-2 w-2">
+                      <span id="statusPulse" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                      <span id="statusDot" class="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
+                    </span>
+                    <span id="statusText">Menghubungkan Cloud...</span>
+                </div>
+
+                <!-- Git Status Badge -->
+                <div id="gitStatusBadge" class="flex items-center space-x-2 px-2.5 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                    <i class="fa-brands fa-github text-xs"></i>
+                    <span id="gitStatusText">Git: Belum Terkoneksi</span>
+                </div>
+
+                <!-- Dark Mode Toggle -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 transition-colors">
+                    <i id="themeIcon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav id="navMenu" class="hidden md:flex max-w-7xl mx-auto mt-3 pt-3 border-t border-slate-200 dark:border-slate-800/60 overflow-x-auto custom-scrollbar space-x-2">
+            <button onclick="switchTab('calculator')" id="nav-calculator" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 whitespace-nowrap transition-all">
+                <i class="fa-solid fa-calculator"></i>
+                <span>Kalkulator 3 Pilar Value Creation</span>
+            </button>
+            <button onclick="switchTab('summary')" id="nav-summary" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 whitespace-nowrap transition-all">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Analisis & Visualisasi Dampak</span>
+            </button>
+            <button onclick="switchTab('appscript')" id="nav-appscript" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 whitespace-nowrap transition-all">
+                <i class="fa-solid fa-scroll"></i>
+                <span>Google Apps Script Integration</span>
+            </button>
+            <button onclick="switchTab('portfolio')" id="nav-portfolio" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 whitespace-nowrap transition-all">
+                <i class="fa-solid fa-folder-open"></i>
+                <span>Katalog Inisiatif Digital</span>
+            </button>
+            <button onclick="switchTab('git')" id="nav-git" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold flex items-center space-x-2 whitespace-nowrap transition-all">
+                <i class="fa-brands fa-github"></i>
+                <span>Git Integration & Sync</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-8 space-y-8">
+
+        <!-- Custom Toast Notification Container -->
+        <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- Hero Overview Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-900 via-slate-900 to-indigo-950 text-white p-6 sm:p-8 shadow-2xl">
+            <div class="absolute -right-10 -bottom-10 w-80 h-80 bg-brand-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="relative z-10 max-w-4xl space-y-3">
+                <span class="px-3 py-1 bg-white/10 backdrop-blur-md rounded-full text-xs font-semibold tracking-wider text-brand-200 uppercase border border-white/10">
+                    Framework Pengukuran Value Creation Inisiatif Digital
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+                    Ukur & Buktikan Nilai Tambah Inisiatif Digital Organisasi Anda
+                </h2>
+                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                    Setiap investasi inisiatif digital harus dapat dipertanggungjawabkan melalui penghematan langsung (<strong class="text-emerald-400">Cost Saving</strong>), penghindaran potensi biaya masa depan (<strong class="text-cyan-400">Cost Avoidance</strong>), atau peningkatan pendapatan (<strong class="text-indigo-400">Revenue Growth</strong>).
+                </p>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: KALKULATOR 3 PILAR VALUE CREATION   -->
+        <!-- ========================================== -->
+        <section id="sec-calculator" class="tab-content space-y-6">
+            
+            <!-- Initiative Info & Investment Header Card -->
+            <div class="glass-card rounded-2xl p-6 shadow-sm space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                            <i class="fa-solid fa-rocket text-brand-500"></i>
+                            <span>Profil & Nilai Investasi Inisiatif Digital</span>
+                        </h3>
+                        <p class="text-xs text-slate-500">Masukkan parameter dasar inisiatif digital yang sedang dievaluasi.</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button onclick="presetExample('automation')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors">
+                            ⚡ Contoh: Otomasi Workflow RPA
+                        </button>
+                        <button onclick="presetExample('ecommerce')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-medium transition-colors">
+                            ⚡ Contoh: Portal Sales Digital
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Nama Inisiatif Digital:</label>
+                        <input type="text" id="initName" value="Digital Workflow Automation Portal" oninput="triggerCalculation()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Kategori / Unit Kerja:</label>
+                        <select id="initCategory" onchange="triggerCalculation()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="Operasional & IT">Operasional & IT Infrastructure</option>
+                            <option value="Penjualan & Pemasaran">Penjualan & Pemasaran Digital</option>
+                            <option value="Layanan Pelanggan">Layanan Pelanggan & Customer Care</option>
+                            <option value="Finance & HR">Finance, Risk & HR Management</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Biaya Investasi Awal (CAPEX/OPEX IDR):</label>
+                        <input type="number" id="initInvestment" value="250000000" step="10000000" oninput="triggerCalculation()" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono font-bold text-brand-600 dark:text-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Pillars Input Cards Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                <!-- PILAR 1: COST SAVING -->
+                <div class="glass-card rounded-2xl p-6 border border-emerald-200 dark:border-emerald-900/40 space-y-4 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3 py-1 bg-emerald-500 text-white text-[10px] font-bold rounded-bl-xl uppercase tracking-wider">
+                        Pilar 1
+                    </div>
+                    
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg">
+                            <i class="fa-solid fa-piggy-bank"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 dark:text-white">Cost Saving</h4>
+                            <p class="text-[11px] text-slate-500">Penghematan Pengeluaran Langsung</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-xs pt-2">
+                        <!-- Labor reduction -->
+                        <div>
+                            <label class="block font-medium mb-1">Jam Kerja Manual Terhemat / Bln:</label>
+                            <input type="number" id="csHours" value="120" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-medium mb-1">Biaya Per Jam SDM (IDR):</label>
+                            <input type="number" id="csHourlyRate" value="150000" step="10000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                        <!-- Software License saving -->
+                        <div>
+                            <label class="block font-medium mb-1">Penghematan Lisensi / Software Legacy (IDR/Thn):</label>
+                            <input type="number" id="csLicense" value="75000000" step="5000000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                        <!-- Vendor/Paper saving -->
+                        <div>
+                            <label class="block font-medium mb-1">Penghematan Biaya Operasional / Vendor (IDR/Thn):</label>
+                            <input type="number" id="csVendor" value="45000000" step="5000000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
+                        <span class="font-semibold text-slate-600 dark:text-slate-400">Subtotal Cost Saving:</span>
+                        <span id="subtotalCS" class="font-mono font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">Rp 336.000.000 / thn</span>
+                    </div>
+                </div>
+
+                <!-- PILAR 2: COST AVOIDANCE -->
+                <div class="glass-card rounded-2xl p-6 border border-cyan-200 dark:border-cyan-900/40 space-y-4 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3 py-1 bg-cyan-500 text-white text-[10px] font-bold rounded-bl-xl uppercase tracking-wider">
+                        Pilar 2
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 flex items-center justify-center font-bold text-lg">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 dark:text-white">Cost Avoidance</h4>
+                            <p class="text-[11px] text-slate-500">Penghindaran Biaya Masa Depan & Risiko</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-xs pt-2">
+                        <!-- Avoided hiring -->
+                        <div>
+                            <label class="block font-medium mb-1">Penghindaran Biaya Rekrutmen/FTE Baru (IDR/Thn):</label>
+                            <input type="number" id="caHiring" value="180000000" step="10000000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                        <!-- Prevented Downtime Loss -->
+                        <div>
+                            <label class="block font-medium mb-1">Penghindaran Kerugian Downtime/Outage (IDR/Thn):</label>
+                            <input type="number" id="caDowntime" value="90000000" step="10000000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                        <!-- Penalty / Error Avoidance -->
+                        <div>
+                            <label class="block font-medium mb-1">Pencegahan Denda / Human Error Rework (IDR/Thn):</label>
+                            <input type="number" id="caPenalty" value="50000000" step="5000000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
+                        <span class="font-semibold text-slate-600 dark:text-slate-400">Subtotal Cost Avoidance:</span>
+                        <span id="subtotalCA" class="font-mono font-extrabold text-cyan-600 dark:text-cyan-400 text-sm">Rp 320.000.000 / thn</span>
+                    </div>
+                </div>
+
+                <!-- PILAR 3: REVENUE GROWTH -->
+                <div class="glass-card rounded-2xl p-6 border border-indigo-200 dark:border-indigo-900/40 space-y-4 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 px-3 py-1 bg-indigo-500 text-white text-[10px] font-bold rounded-bl-xl uppercase tracking-wider">
+                        Pilar 3
+                    </div>
+
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg">
+                            <i class="fa-solid fa-chart-line-up"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-slate-900 dark:text-white">Revenue Growth</h4>
+                            <p class="text-[11px] text-slate-500">Pertumbuhan Pendapatan Baru / Akselerasi</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 text-xs pt-2">
+                        <!-- New digital channel transactions -->
+                        <div>
+                            <label class="block font-medium mb-1">Estimasi Tambahan Transaksi Baru / Bln:</label>
+                            <input type="number" id="rgTxCount" value="500" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                        <div>
+                            <label class="block font-medium mb-1">Rata-rata Margin Pendapatan / Transaksi (IDR):</label>
+                            <input type="number" id="rgMarginPerTx" value="50000" step="5000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                        <!-- Customer Churn Retention Value -->
+                        <div>
+                            <label class="block font-medium mb-1">Peningkatan Nilai Retensi Pelanggan (IDR/Thn):</label>
+                            <input type="number" id="rgRetention" value="100000000" step="10000000" oninput="triggerCalculation()" class="w-full px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center text-xs">
+                        <span class="font-semibold text-slate-600 dark:text-slate-400">Subtotal Revenue Growth:</span>
+                        <span id="subtotalRG" class="font-mono font-extrabold text-indigo-600 dark:text-indigo-400 text-sm">Rp 400.000.000 / thn</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Live Value Creation Result Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Total Value Creation / Tahun:</span>
+                    <div id="totalValueAnnually" class="text-2xl font-black text-slate-900 dark:text-white font-mono my-1">Rp 1.056.000.000</div>
+                    <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">Akumulasi 3 Pilar Value</span>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-500">ROI (Return on Investment):</span>
+                    <div id="roiPercentage" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono my-1">322.4%</div>
+                    <span class="text-[10px] text-slate-400">Dibandingkan nilai investasi awal</span>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Payback Period (Impasse):</span>
+                    <div id="paybackPeriod" class="text-2xl font-black text-brand-600 dark:text-brand-400 font-mono my-1">2.8 Bulan</div>
+                    <span class="text-[10px] text-slate-400">Waktu pengembalian modal</span>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Net Financial Value (Year 1):</span>
+                    <div id="netBenefitYear1" class="text-2xl font-black text-cyan-600 dark:text-cyan-400 font-mono my-1">Rp 806.000.000</div>
+                    <span class="text-[10px] text-slate-400">Total Value - Investasi</span>
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-3">
+                <button onclick="saveInitiativeToCloud()" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 rounded-xl font-semibold text-xs transition-all shadow-md flex items-center space-x-2">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Simpan Inisiatif ke Cloud & Google Sheets</span>
+                </button>
+                <button onclick="commitInitiativeToGit()" class="bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl font-semibold text-xs transition-all shadow-md flex items-center space-x-2">
+                    <i class="fa-brands fa-github"></i>
+                    <span>Commit & Push ke Git</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: DOKUMENTASI & VISUALISASI DAMPAK    -->
+        <!-- ========================================== -->
+        <section id="sec-summary" class="tab-content hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Breakdown Pie Chart -->
+                <div class="glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-pie text-brand-500"></i>
+                        <span>Proporsi Pilar Value Creation</span>
+                    </h3>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="valueBreakdownChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3-Year Projection Chart -->
+                <div class="glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+                    <h3 class="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+                        <i class="fa-solid fa-chart-column text-brand-500"></i>
+                        <span>Proyeksi Akumulasi Value Creation (3 Tahun)</span>
+                    </h3>
+                    <div class="h-64 flex items-center justify-center">
+                        <canvas id="multiYearChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: GOOGLE APPS SCRIPT INTEGRATION     -->
+        <!-- ========================================== -->
+        <section id="sec-appscript" class="tab-content hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-6">
+                <div>
+                    <div class="flex items-center space-x-2 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-solid fa-file-code"></i>
+                        <span>Serverless Backend Logic</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mt-1">
+                        Google Apps Script (`Code.gs`) Integration Engine
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Logika kalkulasi dan penyimpanan data Value Creation dapat dipindahkan langsung ke **Google Apps Script** untuk otomatisasi laporan ke **Google Sheets** organisasi.
+                    </p>
+                </div>
+
+                <!-- GAS Webhook Endpoint Config -->
+                <div class="bg-slate-100 dark:bg-slate-800/80 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+                    <label class="block font-bold text-slate-800 dark:text-slate-200">Google Apps Script Web App Endpoint URL (Opsional):</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="gasEndpointUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <button onclick="testGasEndpoint()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold transition-all">
+                            <i class="fa-solid fa-vial mr-1"></i> Uji Koneksi Webhook
+                        </button>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Kosongkan jika ingin menggunakan kalkulasi lokal di browser + penyimpanan Firestore.</p>
+                </div>
+
+                <!-- Google Apps Script Code Viewer & Copy Tool -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Kode Google Apps Script (`Code.gs`) Siap Pakai:</span>
+                        <button onclick="copyAppsScriptCode()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center space-x-1">
+                            <i class="fa-solid fa-copy"></i>
+                            <span>Salin Kode Apps Script</span>
+                        </button>
+                    </div>
+                    
+                    <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto custom-scrollbar border border-slate-800 max-h-96 text-left select-all"><code id="codeSnippetGS">/**
+ * GOOGLE APPS SCRIPT: DIGITAL INITIATIVE VALUE CREATION ENGINE
+ * Taruh kode ini pada Editor Apps Script di Google Sheets Anda.
+ */
+
+function doPost(e) {
+  try {
+    var request = JSON.parse(e.postData.contents);
+    var action = request.action;
+    var payload = request.payload;
+
+    if (action === "calculate") {
+      var result = calculateValueCreation(payload);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        data: result
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+    if (action === "saveToSheet") {
+      var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+      
+      // Auto create header if empty
+      if (sheet.getLastRow() === 0) {
+        sheet.appendRow([
+          "Timestamp", "Nama Inisiatif", "Kategori", "Investasi (IDR)", 
+          "Cost Saving (IDR/thn)", "Cost Avoidance (IDR/thn)", 
+          "Revenue Growth (IDR/thn)", "Total Value Creation (IDR/thn)", 
+          "ROI (%)", "Payback (Bulan)"
+        ]);
+      }
+
+      var calculated = calculateValueCreation(payload);
+
+      sheet.appendRow([
+        new Date(),
+        payload.initName || "Inisiatif Digital",
+        payload.initCategory || "Umum",
+        payload.initInvestment || 0,
+        calculated.costSaving,
+        calculated.costAvoidance,
+        calculated.revenueGrowth,
+        calculated.totalValueCreation,
+        calculated.roiPercentage.toFixed(1) + "%",
+        calculated.paybackMonths.toFixed(1) + " Bulan"
+      ]);
+
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success",
+        message: "Data inisiatif berhasil tersimpan ke Google Sheets!"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
+  } catch (error) {
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "error",
+      message: error.toString()
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function calculateValueCreation(inputs) {
+  // Pilar 1: Cost Saving
+  var csLabor = (inputs.csHours || 0) * (inputs.csHourlyRate || 0) * 12;
+  var costSaving = csLabor + (inputs.csLicense || 0) + (inputs.csVendor || 0);
+
+  // Pilar 2: Cost Avoidance
+  var costAvoidance = (inputs.caHiring || 0) + (inputs.caDowntime || 0) + (inputs.caPenalty || 0);
+
+  // Pilar 3: Revenue Growth
+  var rgSales = (inputs.rgTxCount || 0) * (inputs.rgMarginPerTx || 0) * 12;
+  var revenueGrowth = rgSales + (inputs.rgRetention || 0);
+
+  var totalValue = costSaving + costAvoidance + revenueGrowth;
+  var investment = inputs.initInvestment || 1;
+  var roi = ((totalValue - investment) / investment) * 100;
+  var payback = totalValue > 0 ? (investment / (totalValue / 12)) : 0;
+
+  return {
+    costSaving: costSaving,
+    costAvoidance: costAvoidance,
+    revenueGrowth: revenueGrowth,
+    totalValueCreation: totalValue,
+    roiPercentage: roi,
+    paybackMonths: payback
+  };
+}</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 4: KATALOG INISIATIF DIGITAL           -->
+        <!-- ========================================== -->
+        <section id="sec-portfolio" class="tab-content hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <h3 class="font-bold text-lg text-slate-900 dark:text-white">Portofolio & Rekap Inisiatif Digital</h3>
+                        <p class="text-xs text-slate-500">Daftar evaluasi inisiatif yang tersimpan di Cloud Backend.</p>
+                    </div>
+                    <button onclick="loadInitiativesFromCloud()" class="bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-3 py-1.5 rounded-xl text-xs font-semibold hover:bg-slate-300 transition-colors">
+                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh Data
+                    </button>
+                </div>
+
+                <div id="initiativesList" class="space-y-3 text-xs">
+                    <div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center">
+                        Memuat data portofolio inisiatif...
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 5: GIT & VERSION CONTROL INTEGRATION   -->
+        <!-- ========================================== -->
+        <section id="sec-git" class="tab-content hidden space-y-6">
+            <div class="glass-card rounded-2xl p-6 border border-slate-200 dark:border-slate-800 space-y-6">
+                <div>
+                    <div class="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-wider">
+                        <i class="fa-brands fa-github"></i>
+                        <span>Git & Version Control Sync</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mt-1">
+                        Hubungkan ke GitHub Repository
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                        Simpan evaluasi inisiatif digital, konfigurasi value creation, dan script Google Apps Script secara langsung ke repositori Git/GitHub organisasi Anda untuk auditability dan versi kontrol.
+                    </p>
+                </div>
+
+                <!-- GitHub API Credentials Form -->
+                <div class="bg-slate-100 dark:bg-slate-800/80 p-5 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-4 text-xs">
+                    <h4 class="font-bold text-slate-800 dark:text-slate-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-key text-amber-500"></i>
+                        <span>Konfigurasi Repositori GitHub</span>
+                    </h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">GitHub Personal Access Token (PAT):</label>
+                            <input type="password" id="gitToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <span class="text-[10px] text-slate-500 mt-0.5 block">Memerlukan scope `repo` untuk dapat membuat commit.</span>
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Repository Owner / Organization:</label>
+                            <input type="text" id="gitOwner" placeholder="contoh: my-org" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Repository Name:</label>
+                            <input type="text" id="gitRepo" placeholder="contoh: digital-value-initiatives" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div>
+                            <label class="block font-semibold mb-1 text-slate-700 dark:text-slate-300">Target Branch & File Path:</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="gitBranch" value="main" placeholder="main" class="w-1/3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <input type="text" id="gitFilePath" value="initiatives/data.json" placeholder="path/file.json" class="w-2/3 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                        <div class="flex gap-2">
+                            <button onclick="testGitConnection()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-semibold transition-all flex items-center space-x-1">
+                                <i class="fa-solid fa-plug mr-1"></i>
+                                <span>Uji Koneksi Repository</span>
+                            </button>
+                            <button onclick="saveGitSettings()" class="bg-slate-800 hover:bg-slate-700 text-white px-4 py-2 rounded-xl font-semibold transition-all">
+                                <span>Simpan Konfigurasi</span>
+                            </button>
+                        </div>
+                        <button onclick="commitAppsScriptToGit()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-semibold transition-all flex items-center space-x-1">
+                            <i class="fa-solid fa-code-commit"></i>
+                            <span>Push `Code.gs` ke GitHub</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Recent Commits & Audit History -->
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-slate-900 dark:text-white text-sm flex items-center space-x-2">
+                            <i class="fa-solid fa-clock-rotate-left text-brand-500"></i>
+                            <span>Riwayat Commit & Audit Log Repository</span>
+                        </h4>
+                        <button onclick="fetchGitCommits()" class="text-xs bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 px-3 py-1.5 rounded-lg font-medium transition-colors">
+                            <i class="fa-solid fa-arrows-rotate mr-1"></i> Refresh Commit History
+                        </button>
+                    </div>
+
+                    <div id="gitCommitList" class="space-y-2 text-xs">
+                        <div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center">
+                            Masukkan token dan repository untuk melihat riwayat commit.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CLI Commands Snippet for Local Git Workflow -->
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300">Perintah Local Git / Apps Script CLI (`clasp`):</span>
+                    <pre class="bg-slate-900 text-slate-300 p-4 rounded-xl font-mono text-xs overflow-x-auto border border-slate-800 select-all"><code id="gitCliSnippet"># Inisialisasi Git Lokal
+git init
+git remote add origin https://github.com/USERNAME/REPO_NAME.git
+
+# Clone / Pull Inisiatif
+git pull origin main
+
+# Menggunakan Google Clasp untuk Sync Apps Script secara CLI
+npm install -g @google/clasp
+clasp login
+clasp clone "SCRIPT_ID"
+clasp push</code></pre>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <span>&copy; 2026 Digital Initiative Value Creation Portal. Powered by Google Apps Script & Cloud Firestore.</span>
+            <div class="flex space-x-4">
+                <span class="hover:underline cursor-pointer" onclick="switchTab('calculator')">Kalkulator</span>
+                <span class="hover:underline cursor-pointer" onclick="switchTab('appscript')">Apps Script</span>
+                <span class="hover:underline cursor-pointer" onclick="switchTab('portfolio')">Portofolio</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase Setup
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'digital-value-evaluator';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {
+            apiKey: "demo-api-key",
+            authDomain: "demo-app.firebaseapp.com",
+            projectId: "demo-app",
+            storageBucket: "demo-app.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:demo"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let isDarkMode = false;
+        let pieChartInstance = null;
+        let multiYearChartInstance = null;
+        let initiativesData = [];
+
+        // Git Configuration State
+        let gitConfig = {
+            token: '',
+            owner: '',
+            repo: '',
+            branch: 'main',
+            filePath: 'initiatives/data.json'
+        };
+
+        // Custom Toast Notification System
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto flex items-center space-x-2 bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 px-4 py-2.5 rounded-xl shadow-xl text-xs font-medium transition-all duration-300 opacity-0 transform translate-y-2';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-brand-400 dark:text-brand-600"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3500);
+        }
+
+        // Dark Mode Toggle Function
+        function toggleDarkMode() {
+            isDarkMode = !isDarkMode;
+            const htmlEl = document.documentElement;
+            const iconEl = document.getElementById('themeIcon');
+            if (isDarkMode) {
+                htmlEl.classList.add('dark');
+                if (iconEl) iconEl.className = 'fa-solid fa-sun';
+            } else {
+                htmlEl.classList.remove('dark');
+                if (iconEl) iconEl.className = 'fa-solid fa-moon';
+            }
+        }
+
+        // Tab Navigation Switcher Function
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            const targetContent = document.getElementById(`sec-${tabId}`);
+            if (targetContent) {
+                targetContent.classList.remove('hidden');
+            }
+
+            const navBtns = document.querySelectorAll('.tab-btn');
+            navBtns.forEach(btn => {
+                btn.classList.remove('bg-brand-600', 'text-white', 'shadow-md');
+                btn.classList.add('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+            });
+
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-600', 'dark:text-slate-300', 'hover:bg-slate-100', 'dark:hover:bg-slate-800');
+                activeBtn.classList.add('bg-brand-600', 'text-white', 'shadow-md');
+            }
+
+            // Resize charts on tab visibility change
+            if (tabId === 'summary' && pieChartInstance && multiYearChartInstance) {
+                pieChartInstance.resize();
+                multiYearChartInstance.resize();
+            }
+        }
+
+        // Real-time Firestore Portfolio Listener
+        function subscribeInitiatives() {
+            const listEl = document.getElementById('initiativesList');
+            if (!listEl) return;
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'initiatives');
+                onSnapshot(colRef, (snapshot) => {
+                    initiativesData = [];
+                    snapshot.forEach((doc) => {
+                        initiativesData.push({ id: doc.id, ...doc.data() });
+                    });
+                    renderInitiativesList();
+                }, (error) => {
+                    console.error("Firestore Subscribe Error:", error);
+                    if (listEl) {
+                        listEl.innerHTML = `<div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center text-rose-500">Gagal memuat portofolio: ${error.message}</div>`;
+                    }
+                });
+            } catch (e) {
+                console.error("Subscribe Error:", e);
+            }
+        }
+
+        function renderInitiativesList() {
+            const listEl = document.getElementById('initiativesList');
+            if (!listEl) return;
+
+            if (initiativesData.length === 0) {
+                listEl.innerHTML = `<div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center">Belum ada inisiatif digital yang tersimpan.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = initiativesData.map(item => `
+                <div class="p-4 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 border-b border-slate-200 dark:border-slate-700/60 pb-2">
+                        <div>
+                            <h4 class="font-bold text-slate-900 dark:text-white text-sm">${item.initName || 'Inisiatif Digital'}</h4>
+                            <span class="text-[11px] text-brand-600 dark:text-brand-400 font-semibold">${item.initCategory || 'Kategori'}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400">
+                                ROI: ${item.roi ? item.roi.toFixed(1) + '%' : 'N/A'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                        <div>
+                            <span class="text-slate-500 block">Investasi:</span>
+                            <span class="font-mono font-bold text-slate-800 dark:text-slate-200">Rp ${(item.initInvestment || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Cost Saving:</span>
+                            <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">Rp ${(item.cs || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Cost Avoidance:</span>
+                            <span class="font-mono font-bold text-cyan-600 dark:text-cyan-400">Rp ${(item.ca || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 block">Revenue Growth:</span>
+                            <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Rp ${(item.rg || 0).toLocaleString('id-ID')}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // App Initialization
+        window.addEventListener('DOMContentLoaded', () => {
+            initBackend();
+            initCharts();
+            loadGitSettingsFromMemory();
+            triggerCalculation();
+            switchTab('calculator');
+
+            // Mobile menu toggle
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                document.getElementById('navMenu').classList.toggle('hidden');
+            });
+        });
+
+        // Initialize Firebase Authentication
+        async function initBackend() {
+            try {
+                const authToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (authToken) {
+                    await signInWithCustomToken(auth, authToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                try {
+                    await signInAnonymously(auth);
+                } catch (e) {
+                    console.warn("Backend Auth Error:", e);
+                }
+            }
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    updateStatusBadge(true, user.uid);
+                    subscribeInitiatives();
+                } else {
+                    updateStatusBadge(false, null);
+                }
+            });
+        }
+
+        function updateStatusBadge(online, uid) {
+            const dot = document.getElementById('statusDot');
+            const pulse = document.getElementById('statusPulse');
+            const text = document.getElementById('statusText');
+
+            if (online) {
+                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-emerald-500';
+                pulse.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75';
+                text.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-500 mr-1"></i> Terhubung (${uid.substring(0, 6)}...)`;
+            } else {
+                dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
+                pulse.className = 'hidden';
+                text.innerHTML = `<i class="fa-solid fa-cloud-slash text-rose-500 mr-1"></i> Offline Mode`;
+            }
+        }
+
+        // Calculation Core Engine (Replicated in Browser & Apps Script)
+        function triggerCalculation() {
+            const initInvestment = parseFloat(document.getElementById('initInvestment').value) || 0;
+
+            // Pilar 1: Cost Saving
+            const csHours = parseFloat(document.getElementById('csHours').value) || 0;
+            const csHourlyRate = parseFloat(document.getElementById('csHourlyRate').value) || 0;
+            const csLicense = parseFloat(document.getElementById('csLicense').value) || 0;
+            const csVendor = parseFloat(document.getElementById('csVendor').value) || 0;
+            
+            const subtotalCS = (csHours * csHourlyRate * 12) + csLicense + csVendor;
+
+            // Pilar 2: Cost Avoidance
+            const caHiring = parseFloat(document.getElementById('caHiring').value) || 0;
+            const caDowntime = parseFloat(document.getElementById('caDowntime').value) || 0;
+            const caPenalty = parseFloat(document.getElementById('caPenalty').value) || 0;
+
+            const subtotalCA = caHiring + caDowntime + caPenalty;
+
+            // Pilar 3: Revenue Growth
+            const rgTxCount = parseFloat(document.getElementById('rgTxCount').value) || 0;
+            const rgMarginPerTx = parseFloat(document.getElementById('rgMarginPerTx').value) || 0;
+            const rgRetention = parseFloat(document.getElementById('rgRetention').value) || 0;
+
+            const subtotalRG = (rgTxCount * rgMarginPerTx * 12) + rgRetention;
+
+            // Totals
+            const totalValueAnnually = subtotalCS + subtotalCA + subtotalRG;
+            const roiPercent = initInvestment > 0 ? ((totalValueAnnually - initInvestment) / initInvestment) * 100 : 0;
+            const paybackMonths = totalValueAnnually > 0 ? (initInvestment / (totalValueAnnually / 12)) : 0;
+            const netBenefitYear1 = totalValueAnnually - initInvestment;
+
+            // Update UI Elements
+            document.getElementById('subtotalCS').textContent = `Rp ${subtotalCS.toLocaleString('id-ID')} / thn`;
+            document.getElementById('subtotalCA').textContent = `Rp ${subtotalCA.toLocaleString('id-ID')} / thn`;
+            document.getElementById('subtotalRG').textContent = `Rp ${subtotalRG.toLocaleString('id-ID')} / thn`;
+
+            document.getElementById('totalValueAnnually').textContent = `Rp ${totalValueAnnually.toLocaleString('id-ID')}`;
+            document.getElementById('roiPercentage').textContent = `${roiPercent.toFixed(1)}%`;
+            document.getElementById('paybackPeriod').textContent = `${paybackMonths.toFixed(1)} Bulan`;
+            document.getElementById('netBenefitYear1').textContent = `Rp ${netBenefitYear1.toLocaleString('id-ID')}`;
+
+            updateCharts(subtotalCS, subtotalCA, subtotalRG, initInvestment, totalValueAnnually);
+        }
+
+        // Chart Visualizations
+        function initCharts() {
+            const ctxPie = document.getElementById('valueBreakdownChart').getContext('2d');
+            pieChartInstance = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cost Saving', 'Cost Avoidance', 'Revenue Growth'],
+                    datasets: [{
+                        data: [336000000, 320000000, 400000000],
+                        backgroundColor: ['#10b981', '#06b6d4', '#6366f1'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            const ctxBar = document.getElementById('multiYearChart').getContext('2d');
+            multiYearChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Tahun 1', 'Tahun 2', 'Tahun 3'],
+                    datasets: [
+                        {
+                            label: 'Investasi Kumulatif',
+                            data: [250000000, 250000000, 250000000],
+                            backgroundColor: '#f43f5e',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'Total Value Created',
+                            data: [1056000000, 2112000000, 3168000000],
+                            backgroundColor: '#10b981',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(val) {
+                                    return (val / 1000000) + ' Jt';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateCharts(cs, ca, rg, investment, annualValue) {
+            if (pieChartInstance) {
+                pieChartInstance.data.datasets[0].data = [cs, ca, rg];
+                pieChartInstance.update();
+            }
+
+            if (multiYearChartInstance) {
+                multiYearChartInstance.data.datasets[0].data = [investment, investment, investment];
+                multiYearChartInstance.data.datasets[1].data = [annualValue, annualValue * 2, annualValue * 3];
+                multiYearChartInstance.update();
+            }
+        }
+
+        // Preset Examples Handler
+        function presetExample(type) {
+            if (type === 'automation') {
+                document.getElementById('initName').value = 'RPA Workflow & Document Parser';
+                document.getElementById('initCategory').value = 'Operasional & IT';
+                document.getElementById('initInvestment').value = '150000000';
+                
+                document.getElementById('csHours').value = '160';
+                document.getElementById('csHourlyRate').value = '125000';
+                document.getElementById('csLicense').value = '50000000';
+                document.getElementById('csVendor').value = '30000000';
+
+                document.getElementById('caHiring').value = '120000000';
+                document.getElementById('caDowntime').value = '40000000';
+                document.getElementById('caPenalty').value = '25000000';
+
+                document.getElementById('rgTxCount').value = '200';
+                document.getElementById('rgMarginPerTx').value = '35000';
+                document.getElementById('rgRetention').value = '30000000';
+            } else if (type === 'ecommerce') {
+                document.getElementById('initName').value = 'Portal Penjualan Direct-to-Customer';
+                document.getElementById('initCategory').value = 'Penjualan & Pemasaran';
+                document.getElementById('initInvestment').value = '350000000';
+
+                document.getElementById('csHours').value = '60';
+                document.getElementById('csHourlyRate').value = '150000';
+                document.getElementById('csLicense').value = '30000000';
+                document.getElementById('csVendor').value = '20000000';
+
+                document.getElementById('caHiring').value = '80000000';
+                document.getElementById('caDowntime').value = '100000000';
+                document.getElementById('caPenalty').value = '15000000';
+
+                document.getElementById('rgTxCount').value = '1200';
+                document.getElementById('rgMarginPerTx').value = '75000';
+                document.getElementById('rgRetention').value = '250000000';
+            }
+            triggerCalculation();
+            showToast('Preset contoh berhasil dimuat!');
+        }
+
+        // Test Google Apps Script Webhook
+        async function testGasEndpoint() {
+            const url = document.getElementById('gasEndpointUrl').value.trim();
+            if (!url) {
+                showToast('Masukkan URL Apps Script Web App terlebih dahulu!');
+                return;
+            }
+
+            showToast('Menguji koneksi Webhook Apps Script...');
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'calculate',
+                        payload: {
+                            csHours: 100,
+                            csHourlyRate: 100000,
+                            initInvestment: 100000000
+                        }
+                    })
+                });
+                const res = await response.json();
+                if (res.status === 'success') {
+                    showToast('✅ Koneksi Apps Script Berhasil!');
+                } else {
+                    showToast('⚠️ Respon Apps Script tidak sesuai format.');
+                }
+            } catch (err) {
+                console.error("GAS Connection Error:", err);
+                showToast('⚠️ Gagal terhubung ke Apps Script (Cek izin CORS / Web App Deployment).');
+            }
+        }
+
+        // Copy Apps Script Code Snippet
+        function copyAppsScriptCode() {
+            const codeText = document.getElementById('codeSnippetGS').innerText;
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = codeText;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextArea);
+            showToast('Kode Google Apps Script disalin ke Clipboard!');
+        }
+
+        // Save Initiative to Cloud & Apps Script Webhook
+        async function saveInitiativeToCloud() {
+            const payload = {
+                initName: document.getElementById('initName').value,
+                initCategory: document.getElementById('initCategory').value,
+                initInvestment: parseFloat(document.getElementById('initInvestment').value) || 0,
+                csHours: parseFloat(document.getElementById('csHours').value) || 0,
+                csHourlyRate: parseFloat(document.getElementById('csHourlyRate').value) || 0,
+                csLicense: parseFloat(document.getElementById('csLicense').value) || 0,
+                csVendor: parseFloat(document.getElementById('csVendor').value) || 0,
+                caHiring: parseFloat(document.getElementById('caHiring').value) || 0,
+                caDowntime: parseFloat(document.getElementById('caDowntime').value) || 0,
+                caPenalty: parseFloat(document.getElementById('caPenalty').value) || 0,
+                rgTxCount: parseFloat(document.getElementById('rgTxCount').value) || 0,
+                rgMarginPerTx: parseFloat(document.getElementById('rgMarginPerTx').value) || 0,
+                rgRetention: parseFloat(document.getElementById('rgRetention').value) || 0,
+                createdAt: Date.now()
+            };
+
+            // Calculate totals
+            const cs = (payload.csHours * payload.csHourlyRate * 12) + payload.csLicense + payload.csVendor;
+            const ca = payload.caHiring + payload.caDowntime + payload.caPenalty;
+            const rg = (payload.rgTxCount * payload.rgMarginPerTx * 12) + payload.rgRetention;
+            const total = cs + ca + rg;
+            const roi = payload.initInvestment > 0 ? ((total - payload.initInvestment) / payload.initInvestment) * 100 : 0;
+
+            const docData = { ...payload, cs, ca, rg, total, roi };
+
+            // Save to Firestore
+            if (auth.currentUser) {
+                try {
+                    const ref = collection(db, 'artifacts', appId, 'public', 'data', 'initiatives');
+                    await addDoc(ref, docData);
+                    showToast('Inisiatif tersimpan ke Cloud Firestore!');
+                } catch (e) {
+                    console.error("Firestore Save Error:", e);
+                }
+            }
+
+            // Trigger Google Apps Script Endpoint if provided
+            const gasUrl = document.getElementById('gasEndpointUrl').value.trim();
+            if (gasUrl) {
+                try {
+                    fetch(gasUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'saveToSheet', payload: docData })
+                    });
+                    showToast('Data dikirimkan ke Google Sheets via Apps Script!');
+                } catch (err) {
+                    console.warn("GAS Webhook dispatch failed:", err);
+                }
+            }
+        }
+
+        function saveGitSettings() {
+            gitConfig.token = document.getElementById('gitToken').value.trim();
+            gitConfig.owner = document.getElementById('gitOwner').value.trim();
+            gitConfig.repo = document.getElementById('gitRepo').value.trim();
+            gitConfig.branch = document.getElementById('gitBranch').value.trim() || 'main';
+            gitConfig.filePath = document.getElementById('gitFilePath').value.trim() || 'initiatives/data.json';
+
+            if (!gitConfig.owner || !gitConfig.repo) {
+                showToast('Masukkan Repo Owner dan Repo Name terlebih dahulu.');
+                return;
+            }
+
+            updateGitStatusBadge(gitConfig.token ? true : false, gitConfig.repo);
+            showToast('Konfigurasi Git berhasil disimpan!');
+        }
+
+        function loadGitSettingsFromMemory() {
+            document.getElementById('gitToken').value = gitConfig.token;
+            document.getElementById('gitOwner').value = gitConfig.owner;
+            document.getElementById('gitRepo').value = gitConfig.repo;
+            document.getElementById('gitBranch').value = gitConfig.branch;
+            document.getElementById('gitFilePath').value = gitConfig.filePath;
+        }
+
+        function updateGitStatusBadge(connected, repoName) {
+            const badgeText = document.getElementById('gitStatusText');
+            if (connected) {
+                badgeText.innerHTML = `<span class="text-emerald-500 font-bold"><i class="fa-brands fa-github mr-1"></i> Git: ${repoName}</span>`;
+            } else {
+                badgeText.innerHTML = `<span class="text-slate-500"><i class="fa-brands fa-github mr-1"></i> Git: Belum Terkoneksi</span>`;
+            }
+        }
+
+        async function testGitConnection() {
+            saveGitSettings();
+            if (!gitConfig.owner || !gitConfig.repo) return;
+
+            showToast('Menguji koneksi ke GitHub Repository...');
+            try {
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (gitConfig.token) headers['Authorization'] = `token ${gitConfig.token}`;
+
+                const response = await fetch(`https://api.github.com/repos/${gitConfig.owner}/${gitConfig.repo}`, { headers });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateGitStatusBadge(true, data.name);
+                    showToast(`✅ Terhubung ke GitHub: ${data.full_name}`);
+                    fetchGitCommits();
+                } else {
+                    const errData = await response.json();
+                    updateGitStatusBadge(false, '');
+                    showToast(`⚠️ Gagal terhubung ke Git: ${errData.message || 'Repository tidak ditemukan'}`);
+                }
+            } catch (err) {
+                console.error("Git connection error:", err);
+                showToast('⚠️ Gagal terhubung ke API GitHub.');
+            }
+        }
+
+        async function fetchGitCommits() {
+            if (!gitConfig.owner || !gitConfig.repo) {
+                showToast('Atur konfigurasi Repository Owner & Name terlebih dahulu.');
+                return;
+            }
+
+            const commitListEl = document.getElementById('gitCommitList');
+            commitListEl.innerHTML = `<div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center">Memuat riwayat commit...</div>`;
+
+            try {
+                const headers = { 'Accept': 'application/vnd.github.v3+json' };
+                if (gitConfig.token) headers['Authorization'] = `token ${gitConfig.token}`;
+
+                const response = await fetch(`https://api.github.com/repos/${gitConfig.owner}/${gitConfig.repo}/commits?per_page=5`, { headers });
+                
+                if (response.ok) {
+                    const commits = await response.json();
+                    if (commits.length === 0) {
+                        commitListEl.innerHTML = `<div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center">Belum ada commit di repositori ini.</div>`;
+                        return;
+                    }
+
+                    commitListEl.innerHTML = commits.map(c => `
+                        <div class="p-3 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                            <div class="space-y-1">
+                                <div class="font-bold text-slate-900 dark:text-white">${c.commit.message}</div>
+                                <div class="text-[11px] text-slate-500 flex items-center space-x-2">
+                                    <span><i class="fa-solid fa-user text-xs mr-1"></i>${c.commit.author.name}</span>
+                                    <span>•</span>
+                                    <span>${new Date(c.commit.author.date).toLocaleString('id-ID')}</span>
+                                </div>
+                            </div>
+                            <a href="${c.html_url}" target="_blank" class="px-2.5 py-1 rounded bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 font-mono text-[10px] text-slate-700 dark:text-slate-300">
+                                ${c.sha.substring(0, 7)} <i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-1"></i>
+                            </a>
+                        </div>
+                    `).join('');
+                } else {
+                    commitListEl.innerHTML = `<div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center text-rose-500">Gagal mengambil commit. Cek kredensial Git.</div>`;
+                }
+            } catch (err) {
+                console.error("Fetch commits error:", err);
+                commitListEl.innerHTML = `<div class="p-4 bg-slate-100 dark:bg-slate-800/60 rounded-xl text-slate-500 text-center text-rose-500">Error jaringan saat mengambil commit.</div>`;
+            }
+        }
+
+        async function commitInitiativeToGit() {
+            saveGitSettings();
+            if (!gitConfig.token || !gitConfig.owner || !gitConfig.repo) {
+                showToast('Gagal: Personal Access Token, Owner, dan Repo wajib diisi!');
+                switchTab('git');
+                return;
+            }
+
+            const currentData = {
+                initName: document.getElementById('initName').value,
+                initCategory: document.getElementById('initCategory').value,
+                initInvestment: parseFloat(document.getElementById('initInvestment').value) || 0,
+                csHours: parseFloat(document.getElementById('csHours').value) || 0,
+                csHourlyRate: parseFloat(document.getElementById('csHourlyRate').value) || 0,
+                csLicense: parseFloat(document.getElementById('csLicense').value) || 0,
+                csVendor: parseFloat(document.getElementById('csVendor').value) || 0,
+                caHiring: parseFloat(document.getElementById('caHiring').value) || 0,
+                caDowntime: parseFloat(document.getElementById('caDowntime').value) || 0,
+                caPenalty: parseFloat(document.getElementById('caPenalty').value) || 0,
+                rgTxCount: parseFloat(document.getElementById('rgTxCount').value) || 0,
+                rgMarginPerTx: parseFloat(document.getElementById('rgMarginPerTx').value) || 0,
+                rgRetention: parseFloat(document.getElementById('rgRetention').value) || 0,
+                updatedAt: new Date().toISOString()
+            };
+
+            const contentStr = JSON.stringify(currentData, null, 2);
+            const encodedContent = btoa(unescape(encodeURIComponent(contentStr)));
+
+            showToast('Mengirim commit ke Git Repository...');
+
+            try {
+                // Check if file exists to get SHA (for update)
+                let sha = null;
+                const getFileRes = await fetch(`https://api.github.com/repos/${gitConfig.owner}/${gitConfig.repo}/contents/${gitConfig.filePath}?ref=${gitConfig.branch}`, {
+                    headers: { 'Authorization': `token ${gitConfig.token}` }
+                });
+                
+                if (getFileRes.ok) {
+                    const existingFileData = await getFileRes.json();
+                    sha = existingFileData.sha;
+                }
+
+                // Push commit via GitHub REST API
+                const commitBody = {
+                    message: `feat(value-creation): Update evaluation for ${currentData.initName}`,
+                    content: encodedContent,
+                    branch: gitConfig.branch,
+                    ...(sha ? { sha } : {})
+                };
+
+                const pushRes = await fetch(`https://api.github.com/repos/${gitConfig.owner}/${gitConfig.repo}/contents/${gitConfig.filePath}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${gitConfig.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(commitBody)
+                });
+
+                if (pushRes.ok) {
+                    showToast('🚀 Berhasil commit & push inisiatif ke GitHub!');
+                    fetchGitCommits();
+                } else {
+                    const errRes = await pushRes.json();
+                    showToast(`⚠️ Gagal Push: ${errRes.message || 'Restriksi repository'}`);
+                }
+
+            } catch (err) {
+                console.error("Git Push error:", err);
+                showToast('⚠️ Gagal mengirimkan commit ke Git.');
+            }
+        }
+
+        async function commitAppsScriptToGit() {
+            saveGitSettings();
+            if (!gitConfig.token || !gitConfig.owner || !gitConfig.repo) {
+                showToast('Gagal: Personal Access Token, Owner, dan Repo wajib diisi!');
+                return;
+            }
+
+            const codeText = document.getElementById('codeSnippetGS').innerText;
+            const encodedContent = btoa(unescape(encodeURIComponent(codeText)));
+            const scriptPath = 'apps-script/Code.gs';
+
+            showToast('Mengirim `Code.gs` ke GitHub...');
+
+            try {
+                let sha = null;
+                const getFileRes = await fetch(`https://api.github.com/repos/${gitConfig.owner}/${gitConfig.repo}/contents/${scriptPath}?ref=${gitConfig.branch}`, {
+                    headers: { 'Authorization': `token ${gitConfig.token}` }
+                });
+                if (getFileRes.ok) {
+                    const existing = await getFileRes.json();
+                    sha = existing.sha;
+                }
+
+                const pushRes = await fetch(`https://api.github.com/repos/${gitConfig.owner}/${gitConfig.repo}/contents/${scriptPath}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `token ${gitConfig.token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        message: 'chore(apps-script): Sync Google Apps Script engine Code.gs',
+                        content: encodedContent,
+                        branch: gitConfig.branch,
+                        ...(sha ? { sha } : {})
+                    })
+                });
+
+                if (pushRes.ok) {
+                    showToast('🚀 Script `Code.gs` berhasil di-commit ke Git!');
+                    fetchGitCommits();
+                } else {
+                    const errRes = await pushRes.json();
+                    showToast(`⚠️ Gagal Push: ${errRes.message}`);
+                }
+            } catch (err) {
+                console.error("Script Commit error:", err);
+                showToast('⚠️ Gagal mengirim `Code.gs` ke Git.');
+            }
+        }
+
+        // Bind functions to window
+        window.toggleDarkMode = toggleDarkMode;
+        window.switchTab = switchTab;
+        window.triggerCalculation = triggerCalculation;
+        window.presetExample = presetExample;
+        window.testGasEndpoint = testGasEndpoint;
+        window.copyAppsScriptCode = copyAppsScriptCode;
+        window.saveInitiativeToCloud = saveInitiativeToCloud;
+        window.loadInitiativesFromCloud = subscribeInitiatives;
+        window.testGitConnection = testGitConnection;
+        window.saveGitSettings = saveGitSettings;
+        window.fetchGitCommits = fetchGitCommits;
+        window.commitInitiativeToGit = commitInitiativeToGit;
+        window.commitAppsScriptToGit = commitAppsScriptToGit;
+        window.showToast = showToast;
+    </script>
+</body>
+</html>
